@@ -164,7 +164,7 @@ The Worker supports an Agent-oriented service API protected by `X-Agent-Token`.
 
 Configure these Worker secrets in Cloudflare (Workers & Pages → cloud-mail → Settings → Variables and Secrets) or with `wrangler secret put`:
 
-- `AGENT_API_TOKEN` (Worker secret) or KV key `AGENT_API_TOKEN`: a long random token used by DSH Workbench
+- `AGENT_API_TOKEN` (Worker secret) or KV key `AGENT_API_TOKEN`: a long random token used by DSH Workbench; either matching value is accepted
 - `AGENT_EMAIL` (optional): fallback Cloud Mail mailbox user; DSH sends `X-Agent-Email`
 
 Endpoints:
