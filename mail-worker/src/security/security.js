@@ -108,7 +108,7 @@ app.use('*', async (c, next) => {
 		if (expected.length === 0 || supplied.length === 0 || supplied !== expected) {
 			throw new BizError('Invalid agent API token', 401)
 		}
-		const agentEmail = String(c.env.AGENT_EMAIL ?? c.env.agent_email ?? c.env.ADMIN ?? c.env.admin ?? '').trim()
+		const agentEmail = String(c.env.AGENT_EMAIL ?? c.env.agent_email ?? c.req.header('X-Agent-Email') ?? c.env.ADMIN ?? c.env.admin ?? '').trim()
 		if (agentEmail.length === 0) throw new BizError('Agent mailbox is not configured', 401)
 		const agentUser = await userService.selectByEmailIncludeDel(c, agentEmail)
 		if (!agentUser || agentUser.isDel === isDel.DELETE || agentUser.status === userConst.status.BAN) {
