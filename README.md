@@ -162,7 +162,7 @@ cloud-mail
 
 The Worker supports an Agent-oriented service API protected by `X-Agent-Token`.
 
-Configure these Worker secrets (or GitHub Actions secrets with the same names):
+Configure these Worker secrets in Cloudflare (Workers & Pages → cloud-mail → Settings → Variables and Secrets) or with `wrangler secret put`:
 
 - `AGENT_API_TOKEN`: a long random token used by DSH Workbench
 - `AGENT_EMAIL`: the Cloud Mail mailbox user used by Agents, e.g. `dsh_agents@example.com`
