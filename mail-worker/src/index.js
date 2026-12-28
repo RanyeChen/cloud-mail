@@ -4,6 +4,7 @@ import userService from './service/user-service';
 import verifyRecordService from './service/verify-record-service';
 import emailService from './service/email-service';
 import kvObjService from './service/kv-obj-service';
+import r2Service from './service/r2-service';
 import oauthService from "./service/oauth-service";
 import analysisService from './service/analysis-service';
 export default {
@@ -17,9 +18,21 @@ export default {
 			return app.fetch(req, env, ctx);
 		}
 
-		 if (['/static/','/attachments/'].some(p => url.pathname.startsWith(p))) {
-			 return await kvObjService.toObjResp( { env }, url.pathname.substring(1));
-		 }
+		if (url.pathname.startsWith('/attachments/')) {
+			const obj = await r2Service.getObj({ env }, url.pathname.substring(1));
+			if (!obj) return new Response('Not found', { status: 404 });
+			if (obj instanceof Response) return obj;
+			return new Response(obj.body, {
+				headers: {
+					'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+					'Content-Disposition': obj.httpMetadata?.contentDisposition || null
+				}
+			});
+		}
+
+		if (url.pathname.startsWith('/static/')) {
+			return await kvObjService.toObjResp({ env }, url.pathname.substring(1));
+		}
 
 		return env.assets.fetch(req);
 	},
