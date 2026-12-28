@@ -19,8 +19,8 @@ id = "77c9cc87b4c3438f81bf10878053d42d"
 binding = "r2"
 bucket_name = "cloud-mail-attachments"
 
-#[[send_email]]
-#name = "email"			#CF发件, 配置后优先使用
+[[send_email]]
+name = "email"
 
 [ai]
 binding = "ai"
