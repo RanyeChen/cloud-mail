@@ -103,7 +103,12 @@ app.use('*', async (c, next) => {
 	}
 
 	if (path.startsWith('/agent')) {
-		const expected = String(c.env.AGENT_API_TOKEN ?? c.env.agent_api_token ?? '')
+		let expected = String(c.env.AGENT_API_TOKEN ?? c.env.agent_api_token ?? '')
+		if (expected.length === 0 && c.env.kv) {
+			try {
+				expected = String(await c.env.kv.get('AGENT_API_TOKEN') ?? '')
+			} catch {}
+		}
 		const supplied = String(c.req.header('X-Agent-Token') ?? '')
 		if (expected.length === 0 || supplied.length === 0 || supplied !== expected) {
 			throw new BizError('Invalid agent API token', 401)
