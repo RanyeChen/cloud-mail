@@ -156,3 +156,27 @@ cloud-mail
 
 
 
+
+
+## Agent API
+
+The Worker supports an Agent-oriented service API protected by `X-Agent-Token`.
+
+Configure these Worker secrets (or GitHub Actions secrets with the same names):
+
+- `AGENT_API_TOKEN`: a long random token used by DSH Workbench
+- `AGENT_EMAIL`: the Cloud Mail mailbox user used by Agents, e.g. `dsh_agents@example.com`
+
+Endpoints:
+
+- `GET /api/agent/me`
+- `GET /api/agent/accounts`
+- `GET /api/agent/email/list`
+- `GET /api/agent/email/search`
+- `GET /api/agent/email/latest`
+- `GET /api/agent/email/attList`
+- `POST /api/agent/email/send`
+- `PUT /api/agent/email/read`
+- `DELETE /api/agent/email/delete`
+
+The Agent API uses the permissions and limits of the configured Cloud Mail user.

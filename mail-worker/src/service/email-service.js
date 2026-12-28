@@ -134,6 +134,39 @@ const emailService = {
 		return { list, total: totalRow.total, latestEmail };
 	},
 
+	async search(c, params, userId) {
+		let { toEmail, content, subject, sendName, sendEmail, timeSort, num, size, type, isDel: deleted } = params;
+		let limit = Number(size) || 20;
+		if (limit > 50) limit = 50;
+		let offset = (Math.max(1, Number(num) || 1) - 1) * limit;
+		const conditions = [eq(email.userId, userId), eq(email.isDel, isDel.NORMAL)];
+		if (toEmail) conditions.push(sql`${email.toEmail} COLLATE NOCASE LIKE ${`%${toEmail}%`}`);
+		if (sendEmail) conditions.push(sql`${email.sendEmail} COLLATE NOCASE LIKE ${`%${sendEmail}%`}`);
+		if (sendName) conditions.push(sql`${email.name} COLLATE NOCASE LIKE ${`%${sendName}%`}`);
+		if (subject) conditions.push(sql`${email.subject} COLLATE NOCASE LIKE ${`%${subject}%`}`);
+		if (content) conditions.push(sql`${email.content} COLLATE NOCASE LIKE ${`%${content}%`}`);
+		if (type !== undefined && type !== '') conditions.push(eq(email.type, Number(type)));
+		if (deleted !== undefined && deleted !== '') conditions.push(eq(email.isDel, Number(deleted)));
+		const query = orm(c).select({
+			emailId: email.emailId,
+			sendEmail: email.sendEmail,
+			sendName: email.name,
+			subject: email.subject,
+			toEmail: email.toEmail,
+			toName: email.toName,
+			type: email.type,
+			accountId: email.accountId,
+			createTime: email.createTime,
+			content: email.content,
+			text: email.text,
+			unread: email.unread,
+			isDel: email.isDel,
+		}).from(email).where(and(...conditions));
+		query.orderBy(timeSort === 'asc' ? asc(email.emailId) : desc(email.emailId));
+		const list = await query.limit(limit).offset(offset).all();
+		return { list, total: list.length, size: limit, num: Math.max(1, Number(num) || 1) };
+	},
+
 	async delete(c, params, userId) {
 		const { emailIds } = params;
 		const emailIdList = emailIds.split(',').map(Number);

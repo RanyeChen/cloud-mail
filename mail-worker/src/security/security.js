@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import userService from '../service/user-service';
 import permService from '../service/perm-service';
 import { t } from '../i18n/i18n'
+import { isDel, userConst } from '../const/entity-const'
 import app from '../hono/hono';
 
 const exclude = [
@@ -99,6 +100,22 @@ app.use('*', async (c, next) => {
 
 	if (index > -1) {
 		return await next();
+	}
+
+	if (path.startsWith('/agent')) {
+		const expected = String(c.env.AGENT_API_TOKEN ?? c.env.agent_api_token ?? '')
+		const supplied = String(c.req.header('X-Agent-Token') ?? '')
+		if (expected.length === 0 || supplied.length === 0 || supplied !== expected) {
+			throw new BizError('Invalid agent API token', 401)
+		}
+		const agentEmail = String(c.env.AGENT_EMAIL ?? c.env.agent_email ?? c.env.ADMIN ?? c.env.admin ?? '').trim()
+		if (agentEmail.length === 0) throw new BizError('Agent mailbox is not configured', 401)
+		const agentUser = await userService.selectByEmailIncludeDel(c, agentEmail)
+		if (!agentUser || agentUser.isDel === isDel.DELETE || agentUser.status === userConst.status.BAN) {
+			throw new BizError('Agent mailbox user was not found', 401)
+		}
+		c.set('user', agentUser)
+		return await next()
 	}
 
 	if (path.startsWith('/public')) {
