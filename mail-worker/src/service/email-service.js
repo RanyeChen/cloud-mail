@@ -140,11 +140,11 @@ const emailService = {
 		if (limit > 50) limit = 50;
 		let offset = (Math.max(1, Number(num) || 1) - 1) * limit;
 		const conditions = [eq(email.userId, userId), eq(email.isDel, isDel.NORMAL)];
-		if (toEmail) conditions.push(sql`${email.toEmail} COLLATE NOCASE LIKE ${`%${toEmail}%`}`);
-		if (sendEmail) conditions.push(sql`${email.sendEmail} COLLATE NOCASE LIKE ${`%${sendEmail}%`}`);
-		if (sendName) conditions.push(sql`${email.name} COLLATE NOCASE LIKE ${`%${sendName}%`}`);
-		if (subject) conditions.push(sql`${email.subject} COLLATE NOCASE LIKE ${`%${subject}%`}`);
-		if (content) conditions.push(sql`${email.content} COLLATE NOCASE LIKE ${`%${content}%`}`);
+		if (toEmail) conditions.push(sql`instr(lower(${email.toEmail}), lower(${toEmail})) > 0`);
+		if (sendEmail) conditions.push(sql`instr(lower(${email.sendEmail}), lower(${sendEmail})) > 0`);
+		if (sendName) conditions.push(sql`instr(lower(${email.name}), lower(${sendName})) > 0`);
+		if (subject) conditions.push(sql`instr(lower(${email.subject}), lower(${subject})) > 0`);
+		if (content) conditions.push(sql`instr(lower(${email.content}), lower(${content})) > 0`);
 		if (type !== undefined && type !== '') conditions.push(eq(email.type, Number(type)));
 		if (deleted !== undefined && deleted !== '') conditions.push(eq(email.isDel, Number(deleted)));
 		const query = orm(c).select({
